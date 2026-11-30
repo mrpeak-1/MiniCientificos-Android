@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="136dp"
+    android:layout_height="wrap_content"
+    android:layout_marginEnd="10dp"
+    android:layout_marginVertical="4dp"
+    android:clickable="true"
+    android:focusable="true"
+    android:foreground="?attr/selectableItemBackground"
+    app:cardBackgroundColor="#FFFFFF"
+    app:cardCornerRadius="14dp"
+    app:cardElevation="3dp"
+    app:strokeColor="#B8E8FF"
+    app:strokeWidth="1dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="8dp">
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="76dp"
+            android:background="@drawable/bg_card_soft_sky">
+
+            <ImageView
+                android:id="@+id/ivMiniProducto"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="Miniatura producto visto"
+                android:padding="8dp"
+                android:scaleType="fitCenter"
+                tools:src="@drawable/amiguru_grande" />
+
+            <TextView
+                android:id="@+id/tvMiniFavBadge"
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:layout_gravity="top|end"
+                android:layout_margin="4dp"
+                android:background="@drawable/bg_circle_white_icon"
+                android:elevation="2dp"
+                android:gravity="center"
+                android:text="❤️"
+                android:textColor="#E11D48"
+                android:textSize="11sp"
+                android:visibility="gone"
+                tools:visibility="visible" />
+        </FrameLayout>
+
+        <TextView
+            android:id="@+id/tvMiniNombre"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:ellipsize="end"
+            android:fontFamily="@font/fredoka"
+            android:maxLines="1"
+            android:textColor="#0B2C5E"
+            android:textSize="12.5sp"
+            android:textStyle="bold"
+            tools:text="Amigurumi Grande" />
+
+        <TextView
+            android:id="@+id/tvMiniPrecio"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:fontFamily="@font/fredoka"
+            android:textColor="#00A8E8"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            tools:text="S/ 149.90" />
+
+    </LinearLayout>
+
+</com.google.android.material.card.MaterialCardView>

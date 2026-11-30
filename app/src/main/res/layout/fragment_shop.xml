@@ -1,17 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.swiperefreshlayout.widget.SwipeRefreshLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/swipeRefreshShop"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/bg_light"
     tools:context=".ui.ShopFragment">
 
-    <com.google.android.material.appbar.AppBarLayout
+    <androidx.coordinatorlayout.widget.CoordinatorLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@color/bg_light"
-        app:elevation="0dp">
+        android:layout_height="match_parent"
+        android:background="@color/bg_light">
+
+        <com.google.android.material.appbar.AppBarLayout
+            android:id="@+id/appBarShop"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@color/bg_light"
+            app:elevation="0dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -323,7 +330,9 @@
                     android:hint="Busca por nombre, categoría o descripción..."
                     android:imeOptions="actionSearch"
                     android:inputType="text"
+                    android:maxLines="1"
                     android:paddingHorizontal="10dp"
+                    android:singleLine="true"
                     android:textColor="#0B2C5E"
                     android:textColorHint="#94A3B8"
                     android:textSize="13sp" />
@@ -343,6 +352,116 @@
                     android:textSize="12sp"
                     app:cornerRadius="50dp" />
             </RelativeLayout>
+
+            <!-- HISTORIAL DE BÚSQUEDAS RECIENTES (SQLite + LiveData) -->
+            <LinearLayout
+                android:id="@+id/layoutBusquedasRecientes"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:orientation="vertical"
+                android:visibility="gone"
+                tools:visibility="visible">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:fontFamily="@font/fredoka"
+                        android:text="🕒 Búsquedas recientes"
+                        android:textColor="#0B2C5E"
+                        android:textSize="12.5sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvLimpiarBusquedas"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:fontFamily="@font/nunito"
+                        android:paddingHorizontal="6dp"
+                        android:paddingVertical="2dp"
+                        android:text="Borrar historial"
+                        android:textColor="#E11D48"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <HorizontalScrollView
+                    android:id="@+id/hsvBusquedasRecientes"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:clipToPadding="false"
+                    android:scrollbars="none">
+
+                    <LinearLayout
+                        android:id="@+id/containerChipsBusquedas"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal" />
+                </HorizontalScrollView>
+            </LinearLayout>
+
+            <!-- CARRUSEL HORIZONTAL: VISTOS RECIENTEMENTE EN SQLITE -->
+            <LinearLayout
+                android:id="@+id/layoutVistosRecientemente"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:orientation="vertical"
+                android:visibility="gone"
+                tools:visibility="visible">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:fontFamily="@font/fredoka"
+                        android:text="👀 Vistos recientemente en tu laboratorio"
+                        android:textColor="#0B2C5E"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvVistosCount"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_badge_rounded"
+                        android:backgroundTint="#EAF6FF"
+                        android:fontFamily="@font/fredoka"
+                        android:paddingHorizontal="8dp"
+                        android:paddingVertical="2dp"
+                        android:textColor="#00A8E8"
+                        android:textSize="11sp"
+                        android:textStyle="bold"
+                        tools:text="3" />
+                </LinearLayout>
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/rvVistosRecientemente"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:clipToPadding="false"
+                    android:nestedScrollingEnabled="false"
+                    android:orientation="horizontal" />
+            </LinearLayout>
 
         </LinearLayout>
 
@@ -368,6 +487,14 @@
                     android:layout_height="wrap_content"
                     android:fontFamily="@font/fredoka"
                     android:text="★ Todos" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chip_favoritos"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/fredoka"
+                    android:text="❤️ Favoritos" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chip_peluches"
@@ -456,6 +583,7 @@
         android:id="@+id/layout_empty_state_container"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:visibility="gone"
         app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
         <include
@@ -463,4 +591,6 @@
             layout="@layout/view_empty_state" />
     </LinearLayout>
 
-</androidx.coordinatorlayout.widget.CoordinatorLayout>
+    </androidx.coordinatorlayout.widget.CoordinatorLayout>
+
+</androidx.swiperefreshlayout.widget.SwipeRefreshLayout>

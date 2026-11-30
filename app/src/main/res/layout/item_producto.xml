@@ -43,20 +43,64 @@
             android:id="@+id/tv_top_tag"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:background="@drawable/bg_washi_tape"
-            android:fontFamily="@font/kalam"
-            android:paddingHorizontal="8dp"
-            android:paddingVertical="2dp"
             android:layout_marginStart="8dp"
             android:layout_marginTop="8dp"
+            android:layout_marginEnd="6dp"
+            android:background="@drawable/bg_washi_tape"
+            android:elevation="2dp"
+            android:ellipsize="end"
+            android:fontFamily="@font/kalam"
+            android:maxLines="1"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="2dp"
             android:textColor="@color/white"
-            android:textSize="12sp"
+            android:textSize="11sp"
             android:textStyle="bold"
+            android:visibility="visible"
+            app:layout_constrainedWidth="true"
+            app:layout_constraintEnd_toStartOf="@id/btnFavoritoCard"
+            app:layout_constraintHorizontal_bias="0"
             app:layout_constraintStart_toStartOf="@id/card_image_container"
             app:layout_constraintTop_toTopOf="@id/card_image_container"
-            android:elevation="2dp"
-            tools:text="Hecho a mano"
-            android:visibility="visible"/>
+            tools:text="Hecho a mano" />
+
+        <!-- Botón Circular de Favoritos (Esquina Superior Derecha) -->
+        <TextView
+            android:id="@+id/btnFavoritoCard"
+            android:layout_width="34dp"
+            android:layout_height="34dp"
+            android:layout_marginTop="6dp"
+            android:layout_marginEnd="6dp"
+            android:background="@drawable/bg_circle_white_icon"
+            android:clickable="true"
+            android:contentDescription="Guardar en favoritos"
+            android:elevation="4dp"
+            android:focusable="true"
+            android:gravity="center"
+            android:text="🤍"
+            android:textColor="#94A3B8"
+            android:textSize="15sp"
+            app:layout_constraintEnd_toEndOf="@id/card_image_container"
+            app:layout_constraintTop_toTopOf="@id/card_image_container" />
+
+        <!-- Botón Circular de Tarjeta QR Científica -->
+        <TextView
+            android:id="@+id/btnQrCard"
+            android:layout_width="34dp"
+            android:layout_height="34dp"
+            android:layout_marginTop="6dp"
+            android:layout_marginEnd="6dp"
+            android:background="@drawable/bg_circle_white_icon"
+            android:clickable="true"
+            android:contentDescription="Ver código QR del producto"
+            android:elevation="4dp"
+            android:focusable="true"
+            android:gravity="center"
+            android:text="🏁"
+            android:textColor="#0B2C5E"
+            android:textSize="14sp"
+            app:layout_constraintEnd_toEndOf="@id/card_image_container"
+            app:layout_constraintTop_toBottomOf="@id/btnFavoritoCard" />
 
         <!-- Mini Píldora Informativa (Badge Chip) -->
         <TextView

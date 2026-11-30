@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_margin="12dp"
+    app:cardBackgroundColor="#FFFFFF"
+    app:cardCornerRadius="24dp"
+    app:cardElevation="10dp"
+    app:strokeColor="#B8E8FF"
+    app:strokeWidth="1.5dp">
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:fillViewport="true"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="18dp">
+
+            <!-- Cabecera del Dialog -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:fontFamily="@font/fredoka"
+                    android:text="🏁 Tarjeta QR Científica"
+                    android:textColor="#0B2C5E"
+                    android:textSize="19sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/btnCerrarQrDialog"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:background="@drawable/bg_circle_white_icon"
+                    android:backgroundTint="#EAF6FF"
+                    android:clickable="true"
+                    android:contentDescription="Cerrar ventana QR"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:text="✕"
+                    android:textColor="#0B2C5E"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvQrSubtitulo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:fontFamily="@font/nunito"
+                android:text="Ficha oficial lista para escanear o compartir con amigos y familia."
+                android:textColor="#4A6572"
+                android:textSize="12.5sp" />
+
+            <!-- Vista Previa de la Tarjeta QR Renderizada en Canvas -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                app:cardBackgroundColor="#F8FAFC"
+                app:cardCornerRadius="18dp"
+                app:cardElevation="3dp"
+                app:strokeColor="#CBD5E1"
+                app:strokeWidth="1dp">
+
+                <ImageView
+                    android:id="@+id/ivQrTarjetaPreview"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:adjustViewBounds="true"
+                    android:contentDescription="Tarjeta QR Oficial del Producto"
+                    android:scaleType="fitCenter"
+                    tools:layout_height="320dp" />
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Enlace del Producto -->
+            <TextView
+                android:id="@+id/tvQrUrlInfo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/bg_info_box_celeste"
+                android:ellipsize="end"
+                android:fontFamily="@font/nunito"
+                android:gravity="center"
+                android:maxLines="2"
+                android:paddingHorizontal="12dp"
+                android:paddingVertical="8dp"
+                android:textColor="#0B2C5E"
+                android:textSize="11.5sp"
+                android:textStyle="bold"
+                tools:text="🔗 https://minicientificos-proces.vercel.app/productos?id=P001" />
+
+            <!-- Botón Compartir Ficha QR por WhatsApp -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnCompartirQrWhatsApp"
+                style="@style/Widget.MiniCientificos.Button.WhatsApp"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:layout_marginTop="14dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:text="📤 Compartir Ficha QR por WhatsApp"
+                android:textAllCaps="false"
+                android:textSize="14sp"
+                app:cornerRadius="16dp" />
+
+            <!-- Botón Agregar al Carrito -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnAgregarCarritoQr"
+                style="@style/Widget.MiniCientificos.Button.Accent"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="8dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:text="🛒 Agregar al Carrito"
+                android:textAllCaps="false"
+                android:textSize="14sp"
+                app:cornerRadius="16dp" />
+
+        </LinearLayout>
+    </ScrollView>
+
+</com.google.android.material.card.MaterialCardView>

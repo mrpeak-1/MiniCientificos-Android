@@ -9,13 +9,25 @@ import androidx.room.RoomDatabase;
 import com.icsm.minicientificos_android.cart.CartManager;
 import com.icsm.minicientificos_android.data.local.dao.CartDao;
 import com.icsm.minicientificos_android.data.local.dao.PedidoDao;
+import com.icsm.minicientificos_android.data.local.dao.ProductoDao;
+import com.icsm.minicientificos_android.data.local.entity.BusquedaRecienteEntity;
 import com.icsm.minicientificos_android.data.local.entity.CartItemEntity;
 import com.icsm.minicientificos_android.data.local.entity.PedidoHistorialEntity;
+import com.icsm.minicientificos_android.data.local.entity.ProductoEntity;
 
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-@Database(entities = {CartItemEntity.class, PedidoHistorialEntity.class}, version = 1, exportSchema = false)
+@Database(
+        entities = {
+                CartItemEntity.class,
+                PedidoHistorialEntity.class,
+                ProductoEntity.class,
+                BusquedaRecienteEntity.class
+        },
+        version = 2,
+        exportSchema = false
+)
 public abstract class AppDatabase extends RoomDatabase {
 
     private static final String DATABASE_NAME = "minicientificos_db";
@@ -25,6 +37,8 @@ public abstract class AppDatabase extends RoomDatabase {
     public abstract CartDao cartDao();
 
     public abstract PedidoDao pedidoDao();
+
+    public abstract ProductoDao productoDao();
 
     public static AppDatabase getInstance(final Context context) {
         if (INSTANCE == null) {
