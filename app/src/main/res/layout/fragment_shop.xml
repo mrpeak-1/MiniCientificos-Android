@@ -52,6 +52,26 @@
                         app:layout_constraintStart_toStartOf="parent"
                         app:layout_constraintTop_toTopOf="parent" />
 
+                    <!-- Botón Estado Cloud / SQLite -->
+                    <TextView
+                        android:id="@+id/btnShopEstadoCloud"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_badge_rounded"
+                        android:backgroundTint="#0B2C5E"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:fontFamily="@font/fredoka"
+                        android:paddingHorizontal="10dp"
+                        android:paddingVertical="4dp"
+                        android:text="☁️ Estado Cloud/SQLite"
+                        android:textColor="#FFFFFF"
+                        android:textSize="11sp"
+                        android:textStyle="bold"
+                        app:layout_constraintBottom_toBottomOf="@id/tv_badge_tienda_oficial"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintTop_toTopOf="@id/tv_badge_tienda_oficial" />
+
                     <!-- Píldora Blanca de Colección 2026 -->
                     <TextView
                         android:id="@+id/tv_pill_coleccion"
@@ -205,7 +225,7 @@
                 </androidx.constraintlayout.widget.ConstraintLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- 2. CABECERA DE CATÁLOGOCON MASCOTA DE CARRITO Y BUSCADOR DE BORDE AMARILLO -->
+            <!-- 2. CABECERA DE CATÁLOGO CON MIS PEDIDOS, MASCOTA DE CARRITO Y BUSCADOR DE BORDE AMARILLO -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -220,8 +240,26 @@
                     android:fontFamily="@font/fredoka"
                     android:text="Catálogo Científico 🛒"
                     android:textColor="#0B2C5E"
-                    android:textSize="20sp"
+                    android:textSize="18.5sp"
                     android:textStyle="bold" />
+
+                <!-- Botón Mis Pedidos Realizados -->
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnShopMisPedidos"
+                    style="@style/Widget.Material3.Button.UnelevatedButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="36dp"
+                    android:layout_marginEnd="6dp"
+                    android:backgroundTint="#0B2C5E"
+                    android:fontFamily="@font/fredoka"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:paddingHorizontal="12dp"
+                    android:text="📋 Mis Pedidos"
+                    android:textColor="#FDC500"
+                    android:textSize="11.5sp"
+                    android:textStyle="bold"
+                    app:cornerRadius="50dp" />
 
                 <!-- Botón Especial de Carrito con Mascota y Contador Rebotante -->
                 <FrameLayout

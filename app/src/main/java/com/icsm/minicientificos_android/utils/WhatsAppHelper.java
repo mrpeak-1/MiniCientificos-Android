@@ -90,6 +90,42 @@ public class WhatsAppHelper {
         enviarMensajeWhatsApp(context, mensaje);
     }
 
+    public static void reenviarPedidoHistorial(Context context,
+                                               com.icsm.minicientificos_android.data.local.entity.PedidoHistorialEntity pedido,
+                                               List<com.icsm.minicientificos_android.data.local.entity.CartItemEntity> items) {
+        if (context == null || pedido == null) return;
+        StringBuilder sb = new StringBuilder();
+        sb.append("¡Hola Mini Científicos! 🚀 Reenvío el detalle de mi pedido *")
+                .append(pedido.codigoOrden != null ? pedido.codigoOrden : "").append("*:\n\n");
+
+        sb.append("🛒 *DETALLE DEL PEDIDO:*\n");
+        if (items != null && !items.isEmpty()) {
+            for (com.icsm.minicientificos_android.data.local.entity.CartItemEntity item : items) {
+                double sub = item.precioUnitario * item.cantidad;
+                sb.append("• ").append(item.nombre)
+                        .append(" x").append(item.cantidad)
+                        .append(" - S/ ").append(String.format(Locale.US, "%.2f", sub)).append("\n");
+            }
+        } else if (pedido.resumenTextoLegible != null) {
+            sb.append("• ").append(pedido.resumenTextoLegible).append("\n");
+        }
+
+        sb.append("\n*Subtotal:* S/ ").append(String.format(Locale.US, "%.2f", pedido.subtotal));
+        if (pedido.cuponAplicado != null && !pedido.cuponAplicado.trim().isEmpty() && pedido.descuento > 0) {
+            sb.append("\n*🏷️ Cupón aplicado:* ").append(pedido.cuponAplicado)
+                    .append(" (-S/ ").append(String.format(Locale.US, "%.2f", pedido.descuento)).append(")");
+        }
+        sb.append("\n*💰 TOTAL ESTIMADO:* S/ ").append(String.format(Locale.US, "%.2f", pedido.totalFinal));
+
+        sb.append("\n\n📦 *DATOS DE ENVÍO:*\n");
+        sb.append("👤 *Nombre:* ").append(pedido.nombreCliente != null ? pedido.nombreCliente : "").append("\n");
+        sb.append("📞 *Celular:* ").append(pedido.celularCliente != null ? pedido.celularCliente : "").append("\n");
+        sb.append("📍 *Dirección:* ").append(pedido.direccionCompleta != null ? pedido.direccionCompleta : "").append("\n");
+        sb.append("🕒 *Fecha de orden:* ").append(pedido.fechaHora != null ? pedido.fechaHora : "");
+
+        enviarMensajeWhatsApp(context, sb.toString());
+    }
+
     public static void abrirSoporteDirecto(Context context, String mensaje) {
         enviarMensajeWhatsApp(context, mensaje);
     }

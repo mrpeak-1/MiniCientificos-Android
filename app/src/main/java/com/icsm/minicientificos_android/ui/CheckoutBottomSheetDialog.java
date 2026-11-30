@@ -223,12 +223,88 @@ public class CheckoutBottomSheetDialog extends BottomSheetDialogFragment impleme
         String cupon = cartManager.getCodigoCuponActivo();
         double descuento = cartManager.obtenerDescuentoCalculado();
         double totalFinal = cartManager.obtenerTotalConDescuento();
+        int totalUnidades = cartManager.obtenerConteoTotal();
+
+        registrarPedidoEnSqliteYCloud(items, subtotal, cupon, descuento, totalFinal, totalUnidades, envio);
 
         WhatsAppHelper.abrirPedidoCheckoutCompleto(
                 requireContext(), items, subtotal, cupon, descuento, totalFinal, envio
         );
 
         dismiss();
+    }
+
+    private void registrarPedidoEnSqliteYCloud(List<CartItem> items, double subtotal, String cupon,
+                                               double descuento, double totalFinal, int totalUnidades,
+                                               DatosEnvioCliente envio) {
+        if (getContext() == null) return;
+        final android.content.Context appCtx = requireContext().getApplicationContext();
+
+        String codigoOrden = "#MC-2026-" + (1000 + new java.util.Random().nextInt(9000));
+        String fechaHora = new java.text.SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault())
+                .format(new java.util.Date());
+
+        List<com.icsm.minicientificos_android.data.local.entity.CartItemEntity> itemEntities = new java.util.ArrayList<>();
+        StringBuilder resumenTexto = new StringBuilder();
+        if (items != null) {
+            for (int i = 0; i < items.size(); i++) {
+                CartItem item = items.get(i);
+                itemEntities.add(CartManager.convertirAEntity(appCtx, item));
+                if (i > 0) resumenTexto.append(", ");
+                resumenTexto.append(item.getCantidad()).append("x ").append(item.getProducto().getNombre());
+            }
+        }
+
+        String resumenItemsJson = new com.google.gson.Gson().toJson(itemEntities);
+        String direccionCompleta = envio.getDireccion() + " · " + envio.getDistrito()
+                + ", " + envio.getProvincia() + ", " + envio.getDepartamento();
+
+        final com.icsm.minicientificos_android.data.local.entity.PedidoHistorialEntity pedido =
+                new com.icsm.minicientificos_android.data.local.entity.PedidoHistorialEntity(
+                        codigoOrden,
+                        fechaHora,
+                        envio.getNombreCompleto(),
+                        envio.getCelular(),
+                        direccionCompleta,
+                        resumenItemsJson,
+                        resumenTexto.toString(),
+                        totalUnidades,
+                        subtotal,
+                        cupon != null ? cupon : "",
+                        descuento,
+                        totalFinal,
+                        "GUARDADO_LOCAL_SQLITE"
+                );
+
+        final com.icsm.minicientificos_android.data.local.AppDatabase db =
+                com.icsm.minicientificos_android.data.local.AppDatabase.getInstance(appCtx);
+
+        com.icsm.minicientificos_android.data.local.AppDatabase.databaseWriteExecutor.execute(() -> {
+            long insertedId = db.pedidoDao().insertarPedido(pedido);
+            pedido.id = (int) insertedId;
+
+            com.icsm.minicientificos_android.data.network.RetrofitClient.getApiService()
+                    .registrarPedidoRemoto(pedido)
+                    .enqueue(new retrofit2.Callback<com.icsm.minicientificos_android.data.network.ApiResponse<Object>>() {
+                        @Override
+                        public void onResponse(@NonNull retrofit2.Call<com.icsm.minicientificos_android.data.network.ApiResponse<Object>> call,
+                                               @NonNull retrofit2.Response<com.icsm.minicientificos_android.data.network.ApiResponse<Object>> response) {
+                            if (response.isSuccessful()) {
+                                com.icsm.minicientificos_android.data.local.AppDatabase.databaseWriteExecutor.execute(() ->
+                                        db.pedidoDao().actualizarEstadoSincronizacion(pedido.id, "SINCRONIZADO_CLOUD")
+                                );
+                            }
+                        }
+
+                        @Override
+                        public void onFailure(@NonNull retrofit2.Call<com.icsm.minicientificos_android.data.network.ApiResponse<Object>> call,
+                                              @NonNull Throwable t) {
+                            // Permanece guardado en SQLite como GUARDADO_LOCAL_SQLITE
+                        }
+                    });
+        });
+
+        Toast.makeText(requireContext(), "📋 Orden " + codigoOrden + " guardada en Mis Pedidos", Toast.LENGTH_SHORT).show();
     }
 
     private void volverAlCarrito() {

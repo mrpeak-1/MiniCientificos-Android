@@ -1,6 +1,14 @@
 package com.icsm.minicientificos_android.cart;
 
+import android.content.Context;
+import android.os.Handler;
+import android.os.Looper;
+
+import com.icsm.minicientificos_android.R;
+import com.icsm.minicientificos_android.data.local.AppDatabase;
+import com.icsm.minicientificos_android.data.local.entity.CartItemEntity;
 import com.icsm.minicientificos_android.models.Producto;
+import com.icsm.minicientificos_android.models.ProductoCatalogData;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -11,6 +19,10 @@ public class CartManager {
     private static CartManager instance;
     private final List<CartItem> items;
     private final List<OnCartChangeListener> listeners;
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
+
+    private Context appContext;
+    private volatile boolean isInitialized = false;
 
     private String codigoCuponActivo;
     private double porcentajeDescuento;
@@ -35,6 +47,42 @@ public class CartManager {
         return instance;
     }
 
+    public void init(Context context) {
+        if (context == null) return;
+        this.appContext = context.getApplicationContext();
+
+        if (isInitialized) return;
+        synchronized (this) {
+            if (isInitialized) return;
+            isInitialized = true;
+        }
+
+        AppDatabase.databaseWriteExecutor.execute(() -> {
+            List<CartItemEntity> guardados = AppDatabase.getInstance(appContext)
+                    .cartDao()
+                    .obtenerTodosSync();
+
+            if (guardados != null && !guardados.isEmpty()) {
+                synchronized (CartManager.this) {
+                    for (CartItemEntity entity : guardados) {
+                        boolean yaExiste = false;
+                        for (CartItem existente : items) {
+                            if (existente.getProducto().getId().equals(entity.productoId)) {
+                                yaExiste = true;
+                                break;
+                            }
+                        }
+                        if (!yaExiste) {
+                            Producto producto = reconstruirProducto(appContext, entity);
+                            items.add(new CartItem(producto, Math.max(1, entity.cantidad)));
+                        }
+                    }
+                }
+                mainHandler.post(this::notifyListeners);
+            }
+        });
+    }
+
     public void addListener(OnCartChangeListener listener) {
         if (listener != null && !listeners.contains(listener)) {
             listeners.add(listener);
@@ -48,54 +96,85 @@ public class CartManager {
     }
 
     private void notifyListeners() {
-        for (OnCartChangeListener listener : listeners) {
+        List<OnCartChangeListener> copy = new ArrayList<>(listeners);
+        for (OnCartChangeListener listener : copy) {
             listener.onCartChanged();
         }
     }
 
     public void agregarProducto(Producto p) {
-        for (CartItem item : items) {
-            if (item.getProducto().getId().equals(p.getId())) {
-                item.setCantidad(item.getCantidad() + 1);
-                notifyListeners();
-                return;
+        agregarProductoConCantidad(p, 1);
+    }
+
+    public void agregarProductoConCantidad(Producto p, int cantidadAgregar) {
+        if (p == null || cantidadAgregar <= 0) return;
+        CartItem targetItem = null;
+
+        synchronized (this) {
+            for (CartItem item : items) {
+                if (item.getProducto().getId().equals(p.getId())) {
+                    item.setCantidad(item.getCantidad() + cantidadAgregar);
+                    targetItem = item;
+                    break;
+                }
+            }
+            if (targetItem == null) {
+                targetItem = new CartItem(p, cantidadAgregar);
+                items.add(targetItem);
             }
         }
-        items.add(new CartItem(p, 1));
+
+        persistirItemAsync(targetItem);
         notifyListeners();
     }
 
     public void quitarProducto(String productoId) {
-        for (int i = 0; i < items.size(); i++) {
-            if (items.get(i).getProducto().getId().equals(productoId)) {
-                items.remove(i);
-                notifyListeners();
-                break;
+        if (productoId == null) return;
+        synchronized (this) {
+            for (int i = 0; i < items.size(); i++) {
+                if (items.get(i).getProducto().getId().equals(productoId)) {
+                    items.remove(i);
+                    break;
+                }
             }
         }
+        eliminarItemAsync(productoId);
+        notifyListeners();
     }
 
     public void actualizarCantidad(String productoId, int nuevaCantidad) {
+        if (productoId == null) return;
         if (nuevaCantidad <= 0) {
             quitarProducto(productoId);
             return;
         }
 
-        for (CartItem item : items) {
-            if (item.getProducto().getId().equals(productoId)) {
-                item.setCantidad(nuevaCantidad);
-                notifyListeners();
-                break;
+        CartItem updatedItem = null;
+        synchronized (this) {
+            for (CartItem item : items) {
+                if (item.getProducto().getId().equals(productoId)) {
+                    item.setCantidad(nuevaCantidad);
+                    updatedItem = item;
+                    break;
+                }
             }
+        }
+
+        if (updatedItem != null) {
+            persistirItemAsync(updatedItem);
+            notifyListeners();
         }
     }
 
     public void vaciarCarrito() {
-        items.clear();
+        synchronized (this) {
+            items.clear();
+        }
+        vaciarTablaAsync();
         removerCupon();
     }
 
-    public int obtenerConteoTotal() {
+    public synchronized int obtenerConteoTotal() {
         int total = 0;
         for (CartItem item : items) {
             total += item.getCantidad();
@@ -103,7 +182,7 @@ public class CartManager {
         return total;
     }
 
-    public double obtenerMontoTotal() {
+    public synchronized double obtenerMontoTotal() {
         double total = 0;
         for (CartItem item : items) {
             total += item.getSubtotal();
@@ -111,8 +190,81 @@ public class CartManager {
         return total;
     }
 
-    public List<CartItem> obtenerListaItems() {
+    public synchronized List<CartItem> obtenerListaItems() {
         return new ArrayList<>(items);
+    }
+
+    private void persistirItemAsync(CartItem item) {
+        if (appContext == null || item == null) return;
+        final CartItemEntity entity = convertirAEntity(appContext, item);
+        AppDatabase.databaseWriteExecutor.execute(() ->
+                AppDatabase.getInstance(appContext).cartDao().insertarOActualizar(entity)
+        );
+    }
+
+    private void eliminarItemAsync(String productoId) {
+        if (appContext == null || productoId == null) return;
+        AppDatabase.databaseWriteExecutor.execute(() ->
+                AppDatabase.getInstance(appContext).cartDao().eliminarPorId(productoId)
+        );
+    }
+
+    private void vaciarTablaAsync() {
+        if (appContext == null) return;
+        AppDatabase.databaseWriteExecutor.execute(() ->
+                AppDatabase.getInstance(appContext).cartDao().vaciarTablaCarrito()
+        );
+    }
+
+    public static CartItemEntity convertirAEntity(Context context, CartItem item) {
+        Producto p = item.getProducto();
+        String drawableName = "ic_flask";
+        if (context != null && p.getDrawableResId() != 0) {
+            try {
+                drawableName = context.getResources().getResourceEntryName(p.getDrawableResId());
+            } catch (Exception ignored) {
+                drawableName = "ic_flask";
+            }
+        }
+        return new CartItemEntity(
+                p.getId(),
+                p.getNombre(),
+                p.getPrecio(),
+                item.getCantidad(),
+                p.getCategoria(),
+                drawableName,
+                p.getBadgeChip()
+        );
+    }
+
+    public static Producto reconstruirProducto(Context context, CartItemEntity entity) {
+        for (Producto p : ProductoCatalogData.getCatalog()) {
+            if (p.getId().equals(entity.productoId)) {
+                return p;
+            }
+        }
+
+        int resId = R.drawable.ic_flask;
+        if (context != null && entity.drawableName != null && !entity.drawableName.trim().isEmpty()) {
+            int resolved = context.getResources().getIdentifier(
+                    entity.drawableName, "drawable", context.getPackageName()
+            );
+            if (resolved != 0) {
+                resId = resolved;
+            }
+        }
+
+        return new Producto(
+                entity.productoId,
+                entity.nombre != null ? entity.nombre : "Producto Científico",
+                "Producto oficial Mini Científicos.",
+                entity.precioUnitario,
+                entity.categoria != null ? entity.categoria : "Accesorios",
+                50,
+                resId,
+                null,
+                entity.badgeChip
+        );
     }
 
     // ==========================================

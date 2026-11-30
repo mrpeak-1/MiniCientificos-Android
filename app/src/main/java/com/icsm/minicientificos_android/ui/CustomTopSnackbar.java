@@ -14,13 +14,17 @@ import com.icsm.minicientificos_android.databinding.CustomTopSnackbarBinding;
 public class CustomTopSnackbar {
 
     public static void show(Activity activity, String productName) {
+        showMessage(activity, "✨ ¡" + productName + " agregado al carrito!");
+    }
+
+    public static void showMessage(Activity activity, String message) {
         if (activity == null) return;
 
         ViewGroup rootView = activity.findViewById(android.R.id.content);
         if (rootView == null) return;
 
         CustomTopSnackbarBinding binding = CustomTopSnackbarBinding.inflate(LayoutInflater.from(activity));
-        binding.tvSnackbarMessage.setText("✨ ¡" + productName + " agregado al carrito!");
+        binding.tvSnackbarMessage.setText(message);
 
         final View snackbarView = binding.getRoot();
         android.widget.FrameLayout.LayoutParams params = new android.widget.FrameLayout.LayoutParams(

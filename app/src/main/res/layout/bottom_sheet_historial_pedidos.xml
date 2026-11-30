@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#F8FAFC">
+
+    <!-- 1. CABECERA AZUL MARINO CORPORATIVA -->
+    <LinearLayout
+        android:id="@+id/ll_historial_header_navy"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_cart_header_navy"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:padding="18dp"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <FrameLayout
+            android:layout_width="50dp"
+            android:layout_height="50dp"
+            android:background="@drawable/bg_badge_rounded"
+            android:backgroundTint="#1E3A5F">
+
+            <ImageView
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:layout_gravity="center"
+                android:contentDescription="Pedidos Científicos"
+                android:src="@drawable/ic_flask"
+                app:tint="#FDC500" />
+        </FrameLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/fredoka"
+                android:text="Mis Pedidos Científicos 📦"
+                android:textColor="#FFFFFF"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvHistorialContadorOrdenes"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:fontFamily="@font/nunito"
+                android:text="0 órdenes guardadas en SQLite"
+                android:textColor="#FDC500"
+                android:textSize="12.5sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnCerrarHistorial"
+            style="@style/Widget.Material3.Button.Icon"
+            android:layout_width="38dp"
+            android:layout_height="38dp"
+            android:backgroundTint="#FFFFFF"
+            android:contentDescription="Cerrar"
+            android:fontFamily="@font/fredoka"
+            android:insetLeft="0dp"
+            android:insetTop="0dp"
+            android:insetRight="0dp"
+            android:insetBottom="0dp"
+            android:padding="0dp"
+            android:text="✕"
+            android:textColor="#081E4A"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            app:cornerRadius="50dp" />
+    </LinearLayout>
+
+    <!-- 2. SUB-FRANJA INFORMATIVA -->
+    <LinearLayout
+        android:id="@+id/ll_historial_substrip"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="#051536"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="18dp"
+        android:paddingVertical="8dp"
+        app:layout_constraintTop_toBottomOf="@id/ll_historial_header_navy">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:fontFamily="@font/nunito"
+            android:text="🔒 Historial persistente en Room SQLite"
+            android:textColor="#CBD5E1"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/btnHistorialEstadoCloud"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_badge_rounded"
+            android:backgroundTint="#FDC500"
+            android:clickable="true"
+            android:focusable="true"
+            android:fontFamily="@font/fredoka"
+            android:paddingHorizontal="10dp"
+            android:paddingVertical="3dp"
+            android:text="☁️ Estado Cloud"
+            android:textColor="#081E4A"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <!-- 3. ESTADO VACÍO -->
+    <LinearLayout
+        android:id="@+id/llHistorialEmptyState"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="36dp"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/ll_historial_substrip">
+
+        <ImageView
+            android:layout_width="76dp"
+            android:layout_height="76dp"
+            android:contentDescription="Sin pedidos"
+            android:src="@drawable/ic_history"
+            app:tint="#94A3B8" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:fontFamily="@font/fredoka"
+            android:text="Aún no tienes pedidos registrados"
+            android:textColor="#081E4A"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:fontFamily="@font/nunito"
+            android:gravity="center"
+            android:text="Cuando completes tu compra en el carrito, tus órdenes aparecerán aquí con boleta PDF descargable y reorden en 1 clic."
+            android:textColor="#64748B"
+            android:textSize="13.5sp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnExplorarTiendaDesdeHistorial"
+            style="@style/Widget.Material3.Button.UnelevatedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="44dp"
+            android:layout_marginTop="18dp"
+            android:backgroundTint="#FDC500"
+            android:fontFamily="@font/fredoka"
+            android:paddingHorizontal="20dp"
+            android:text="Explorar Tienda Científica →"
+            android:textColor="#081E4A"
+            android:textSize="13.5sp"
+            android:textStyle="bold"
+            app:cornerRadius="50dp" />
+    </LinearLayout>
+
+    <!-- 4. LISTA DE PEDIDOS -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvHistorialPedidos"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:clipToPadding="false"
+        android:paddingVertical="10dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintHeight_default="wrap"
+        app:layout_constraintHeight_max="480dp"
+        app:layout_constraintHeight_min="220dp"
+        app:layout_constraintTop_toBottomOf="@id/ll_historial_substrip"
+        tools:listitem="@layout/item_pedido_historial" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

@@ -95,6 +95,22 @@ public class CartBottomSheetDialog extends BottomSheetDialogFragment implements 
         });
 
         binding.btnContinuarCompraPaso2.setOnClickListener(v -> abrirCheckoutPaso2());
+
+        binding.btnCartMisPedidos.setOnClickListener(v -> {
+            dismiss();
+            if (getParentFragmentManager() != null) {
+                HistorialPedidosBottomSheet historialSheet = new HistorialPedidosBottomSheet();
+                historialSheet.show(getParentFragmentManager(), "HistorialPedidosBottomSheet");
+            }
+        });
+
+        binding.btnCartEstadoCloud.setOnClickListener(v -> {
+            dismiss();
+            if (getParentFragmentManager() != null) {
+                CloudSyncStatusBottomSheet syncSheet = new CloudSyncStatusBottomSheet();
+                syncSheet.show(getParentFragmentManager(), "CloudSyncStatusBottomSheet");
+            }
+        });
     }
 
     private void actualizarUI() {

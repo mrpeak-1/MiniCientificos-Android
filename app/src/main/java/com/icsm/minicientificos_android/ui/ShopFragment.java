@@ -133,6 +133,16 @@ public class ShopFragment extends Fragment implements ProductoAdapter.OnProductC
             CartBottomSheetDialog dialog = new CartBottomSheetDialog();
             dialog.show(getChildFragmentManager(), "CartBottomSheetDialog");
         });
+
+        binding.btnShopMisPedidos.setOnClickListener(v -> {
+            HistorialPedidosBottomSheet historialSheet = new HistorialPedidosBottomSheet();
+            historialSheet.show(getChildFragmentManager(), "HistorialPedidosBottomSheet");
+        });
+
+        binding.btnShopEstadoCloud.setOnClickListener(v -> {
+            CloudSyncStatusBottomSheet syncSheet = new CloudSyncStatusBottomSheet();
+            syncSheet.show(getChildFragmentManager(), "CloudSyncStatusBottomSheet");
+        });
     }
 
     private void updateCartBadge(boolean animate) {
