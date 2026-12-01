@@ -144,19 +144,41 @@
                 android:textSize="12sp"
                 tools:text="📅 Sábados 4:00 PM · 👥 10 cupos" />
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btn_ver_detalle_taller"
-                android:layout_width="wrap_content"
-                android:layout_height="42dp"
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
                 android:layout_marginTop="14dp"
-                android:background="@drawable/bg_btn_ver_detalle_eco"
-                android:fontFamily="@font/fredoka"
-                android:paddingHorizontal="28dp"
-                android:text="Ver detalle"
-                android:textColor="#FFFFFF"
-                android:textSize="14sp"
-                android:textStyle="bold"
-                app:backgroundTint="@null" />
+                android:orientation="horizontal">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_guardar_agenda_item"
+                    style="@style/Widget.Material3.Button.TonalButton"
+                    android:layout_width="0dp"
+                    android:layout_height="42dp"
+                    android:layout_marginEnd="4dp"
+                    android:layout_weight="1"
+                    android:fontFamily="@font/fredoka"
+                    android:paddingHorizontal="8dp"
+                    android:text="🔖 Guardar"
+                    android:textColor="@color/navy_blue"
+                    android:textSize="12sp"
+                    app:backgroundTint="@color/gold_yellow" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_ver_detalle_taller"
+                    android:layout_width="0dp"
+                    android:layout_height="42dp"
+                    android:layout_marginStart="4dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_btn_ver_detalle_eco"
+                    android:fontFamily="@font/fredoka"
+                    android:paddingHorizontal="8dp"
+                    android:text="Ver detalle"
+                    android:textColor="#FFFFFF"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    app:backgroundTint="@null" />
+            </LinearLayout>
 
         </LinearLayout>
     </androidx.constraintlayout.widget.ConstraintLayout>

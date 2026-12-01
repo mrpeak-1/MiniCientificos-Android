@@ -18,8 +18,14 @@ import androidx.fragment.app.Fragment;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.icsm.minicientificos_android.MainActivity;
 import com.icsm.minicientificos_android.R;
+import com.icsm.minicientificos_android.data.local.entity.ContactoPendienteEntity;
+import com.icsm.minicientificos_android.data.repository.ContactoCloudRepository;
 import com.icsm.minicientificos_android.databinding.FragmentContactoBinding;
 import com.icsm.minicientificos_android.utils.WhatsAppHelper;
+
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
 
 public class ContactoFragment extends Fragment {
 
@@ -70,25 +76,21 @@ public class ContactoFragment extends Fragment {
     }
 
     private void setupHeroButtons() {
-        // Botón "💬 Escríbenos ya": SmoothScroll al formulario y focus en nombre
         binding.btnHeroContactoEscribir.setOnClickListener(v -> {
             binding.scrollContacto.smoothScrollTo(0, binding.cardFormularioContacto.getTop());
             binding.etContactoNombre.requestFocus();
         });
 
-        // Botón "🧪 Ver talleres": Navega a la pestaña de Talleres
         binding.btnHeroContactoVerTalleres.setOnClickListener(v -> navegarATalleres());
     }
 
     private void setupQuickAccessCards() {
-        // Tarjeta WhatsApp directo
-        binding.cardQuickWhatsapp.setOnClickListener(v -> 
+        binding.cardQuickWhatsapp.setOnClickListener(v ->
             WhatsAppHelper.abrirSoporteDirecto(requireContext(), 
                 "¡Hola Mini Científicos! 💬 Quisiera hacer una consulta rápida por WhatsApp.")
         );
 
-        // Tarjeta Síguenos - Botones Sociales
-        binding.btnSocialFacebook.setOnClickListener(v -> 
+        binding.btnSocialFacebook.setOnClickListener(v ->
             abrirUrl("https://facebook.com/minicientificosoficial")
         );
         binding.btnSocialInstagram.setOnClickListener(v -> 
@@ -98,7 +100,6 @@ public class ContactoFragment extends Fragment {
             abrirUrl("https://tiktok.com/@minicientificos")
         );
 
-        // Tarjeta Talleres
         binding.cardQuickTalleres.setOnClickListener(v -> navegarATalleres());
     }
 
@@ -171,7 +172,21 @@ public class ContactoFragment extends Fragment {
             return;
         }
 
-        // Si todo es válido -> Abrir WhatsApp con el mensaje estructurado
+        // RESPALDO EN SQLITE + NUBE
+        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault());
+        String fechaHora = sdf.format(new Date());
+
+        ContactoPendienteEntity consulta = new ContactoPendienteEntity(
+                nombre, celular, correo, motivo, mensaje, fechaHora, "PENDIENTE"
+        );
+
+        ContactoCloudRepository.getInstance(requireContext()).guardarYEnviarContacto(consulta, (exitoso, msg) -> {
+            if (getContext() != null) {
+                Toast.makeText(requireContext(), msg, Toast.LENGTH_SHORT).show();
+            }
+        });
+
+        // Abrir WhatsApp con el mensaje estructurado
         WhatsAppHelper.abrirConsultaContacto(requireContext(), nombre, correo, celular, motivo, mensaje);
 
         // Limpiar campos
@@ -182,10 +197,6 @@ public class ContactoFragment extends Fragment {
         binding.etContactoMensaje.setText("");
 
         binding.getRoot().clearFocus();
-
-        Toast.makeText(requireContext(),
-                "🚀 ¡Abriendo WhatsApp para enviar tu mensaje!",
-                Toast.LENGTH_LONG).show();
     }
 
     private void setupCorporateFooter() {

@@ -111,6 +111,17 @@ public class TallerDetalleBottomSheet extends BottomSheetDialogFragment {
 
         binding.btnCerrarDetalleTaller.setOnClickListener(v -> dismiss());
 
+        binding.btnGuardarAgendaDetalle.setOnClickListener(v -> {
+            if (taller != null && getContext() != null) {
+                com.icsm.minicientificos_android.data.repository.TallerRepository.getInstance(requireContext())
+                        .toggleMiAgenda(taller, modalidadSeleccionada, ahoraGuardado -> {
+                            android.widget.Toast.makeText(requireContext(),
+                                    ahoraGuardado ? "🎉 ¡Taller guardado en Mi Agenda Científica!" : "🗑️ Taller removido de tu agenda",
+                                    android.widget.Toast.LENGTH_SHORT).show();
+                        });
+            }
+        });
+
         binding.btnWhatsappInscribirse.setOnClickListener(v -> {
             // Actualizar la modalidad del taller con la seleccionada localmente
             Taller tallerInscripcion = new Taller(taller.getId(), taller.getTituloCorto(), taller.getPosterLinea1(), 

@@ -19,6 +19,7 @@ public class TallerAdapter extends RecyclerView.Adapter<TallerAdapter.TallerView
 
     public interface OnTallerClickListener {
         void onVerDetalleClick(Taller taller);
+        void onGuardarAgendaClick(Taller taller);
     }
 
     private final List<Taller> listaOriginal;
@@ -32,6 +33,14 @@ public class TallerAdapter extends RecyclerView.Adapter<TallerAdapter.TallerView
         this.listaOriginal = new ArrayList<>(lista);
         this.listaFiltrada = new ArrayList<>(lista);
         this.listener = listener;
+    }
+
+    public void actualizarLista(List<Taller> nuevaLista) {
+        this.listaOriginal.clear();
+        if (nuevaLista != null) {
+            this.listaOriginal.addAll(nuevaLista);
+        }
+        aplicarFiltros(textoFiltroActual, categoriaFiltroActual, modalidadFiltroActual);
     }
 
     @NonNull
@@ -137,6 +146,12 @@ public class TallerAdapter extends RecyclerView.Adapter<TallerAdapter.TallerView
                 binding.tvBadgeModalidadCard.setBackgroundTintList(ContextCompat.getColorStateList(context, R.color.badge_hibrido_bg));
                 binding.tvBadgeModalidadCard.setTextColor(ContextCompat.getColor(context, R.color.badge_hibrido_text));
             }
+
+            binding.btnGuardarAgendaItem.setOnClickListener(v -> {
+                if (listener != null) {
+                    listener.onGuardarAgendaClick(item);
+                }
+            });
 
             binding.btnVerDetalleTaller.setOnClickListener(v -> {
                 if (listener != null) {

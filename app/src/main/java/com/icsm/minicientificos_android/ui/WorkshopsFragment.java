@@ -9,17 +9,19 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
-import com.icsm.minicientificos_android.R;
 import com.icsm.minicientificos_android.adapters.TallerAdapter;
 import com.icsm.minicientificos_android.databinding.FragmentWorkshopsBinding;
 import com.icsm.minicientificos_android.models.Taller;
 import com.icsm.minicientificos_android.models.TalleresCatalogData;
+import com.icsm.minicientificos_android.ui.viewmodel.WorkshopsViewModel;
 import com.icsm.minicientificos_android.utils.WhatsAppHelper;
 
 import java.util.List;
@@ -28,7 +30,10 @@ import java.util.Objects;
 public class WorkshopsFragment extends Fragment implements TallerAdapter.OnTallerClickListener {
 
     private FragmentWorkshopsBinding binding;
+    private WorkshopsViewModel viewModel;
     private TallerAdapter adapter;
+    private EstacionAmbientalLiveController estacionAmbientalController;
+
     private String filtroCategoriaSeleccionada = "Todas";
     private String filtroModalidadSeleccionada = "Todas";
     private String textoBusquedaActual = "";
@@ -56,15 +61,21 @@ public class WorkshopsFragment extends Fragment implements TallerAdapter.OnTalle
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
+        viewModel = new ViewModelProvider(this).get(WorkshopsViewModel.class);
+
         animarOrb(binding.orbTelescopio, 0);
         animarOrb(binding.orbMatraz, 600);
         animarOrb(binding.orbPlanta, 1200);
 
         listaTalleres = TalleresCatalogData.getTalleres();
-
         adapter = new TallerAdapter(listaTalleres, this);
         binding.rvTalleres.setLayoutManager(new LinearLayoutManager(requireContext()));
         binding.rvTalleres.setAdapter(adapter);
+
+        setupViewModelObservers();
+        setupEstacionAmbientalLive();
+        setupSwipeRefresh();
+        setupAgendaPill();
 
         setupBuscador();
         setupBotonVerTodos();
@@ -78,6 +89,60 @@ public class WorkshopsFragment extends Fragment implements TallerAdapter.OnTalle
         manejarDeepLinking();
     }
 
+    private void setupViewModelObservers() {
+        viewModel.getTalleresFiltradosLive().observe(getViewLifecycleOwner(), talleres -> {
+            if (talleres != null && adapter != null) {
+                adapter.actualizarLista(talleres);
+                actualizarEstadoVacio();
+                actualizarSubtituloDinamico();
+            }
+        });
+
+        viewModel.getTotalAgendaLive().observe(getViewLifecycleOwner(), count -> {
+            if (binding != null) {
+                int total = count != null ? count : 0;
+                binding.btnMiAgendaCientificaPill.setText("📅 Mi Agenda Científica (" + total + ")");
+            }
+        });
+    }
+
+    private void setupEstacionAmbientalLive() {
+        if (binding == null || binding.sectionEstacionAmbiental == null) return;
+        estacionAmbientalController = new EstacionAmbientalLiveController(
+                requireContext(),
+                binding.sectionEstacionAmbiental,
+                tallerId -> {
+                    if (tallerId != null && listaTalleres != null) {
+                        for (Taller t : listaTalleres) {
+                            if (t.getId().equals(tallerId)) {
+                                onVerDetalleClick(t);
+                                break;
+                            }
+                        }
+                    }
+                }
+        );
+        estacionAmbientalController.setup();
+    }
+
+    private void setupSwipeRefresh() {
+        binding.swipeRefreshWorkshops.setOnRefreshListener(() -> {
+            viewModel.recargarDesdeApi((exitoso, mensaje) -> {
+                if (binding != null) {
+                    binding.swipeRefreshWorkshops.setRefreshing(false);
+                    Toast.makeText(requireContext(), mensaje, Toast.LENGTH_SHORT).show();
+                }
+            });
+        });
+    }
+
+    private void setupAgendaPill() {
+        binding.btnMiAgendaCientificaPill.setOnClickListener(v -> {
+            MiAgendaCientificaBottomSheet sheet = new MiAgendaCientificaBottomSheet();
+            sheet.show(getChildFragmentManager(), "MiAgendaCientificaBottomSheet");
+        });
+    }
+
     private void setupBuscador() {
         binding.etBuscarTaller.addTextChangedListener(new TextWatcher() {
             @Override
@@ -86,8 +151,7 @@ public class WorkshopsFragment extends Fragment implements TallerAdapter.OnTalle
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
                 textoBusquedaActual = s.toString();
-                filtrarLista();
-                actualizarSubtituloDinamico();
+                viewModel.setFiltros(textoBusquedaActual, filtroCategoriaSeleccionada, filtroModalidadSeleccionada);
             }
 
             @Override
@@ -97,8 +161,7 @@ public class WorkshopsFragment extends Fragment implements TallerAdapter.OnTalle
         binding.btnAccionBuscarTaller.setOnClickListener(v -> {
             textoBusquedaActual = binding.etBuscarTaller.getText() != null ? 
                     binding.etBuscarTaller.getText().toString().trim() : "";
-            filtrarLista();
-            actualizarSubtituloDinamico();
+            viewModel.setFiltros(textoBusquedaActual, filtroCategoriaSeleccionada, filtroModalidadSeleccionada);
             binding.etBuscarTaller.clearFocus();
         });
     }
@@ -111,8 +174,7 @@ public class WorkshopsFragment extends Fragment implements TallerAdapter.OnTalle
             binding.etBuscarTaller.setText("");
             
             actualizarUIStateFiltros();
-            filtrarLista();
-            actualizarSubtituloDinamico();
+            viewModel.setFiltros(textoBusquedaActual, filtroCategoriaSeleccionada, filtroModalidadSeleccionada);
         });
     }
 
@@ -130,8 +192,7 @@ public class WorkshopsFragment extends Fragment implements TallerAdapter.OnTalle
                 filtroCategoriaSeleccionada = categoria;
             }
             actualizarUIStateFiltros();
-            filtrarLista();
-            actualizarSubtituloDinamico();
+            viewModel.setFiltros(textoBusquedaActual, filtroCategoriaSeleccionada, filtroModalidadSeleccionada);
         });
     }
 
@@ -148,8 +209,7 @@ public class WorkshopsFragment extends Fragment implements TallerAdapter.OnTalle
                 filtroModalidadSeleccionada = modalidad;
             }
             actualizarUIStateFiltros();
-            filtrarLista();
-            actualizarSubtituloDinamico();
+            viewModel.setFiltros(textoBusquedaActual, filtroCategoriaSeleccionada, filtroModalidadSeleccionada);
         });
     }
 
@@ -214,13 +274,6 @@ public class WorkshopsFragment extends Fragment implements TallerAdapter.OnTalle
         }
     }
 
-    private void filtrarLista() {
-        if (adapter != null) {
-            adapter.aplicarFiltros(textoBusquedaActual, filtroCategoriaSeleccionada, filtroModalidadSeleccionada);
-            actualizarEstadoVacio();
-        }
-    }
-
     private void actualizarEstadoVacio() {
         if (adapter.getItemCount() == 0) {
             binding.layoutEmptyTalleres.setVisibility(View.VISIBLE);
@@ -276,6 +329,16 @@ public class WorkshopsFragment extends Fragment implements TallerAdapter.OnTalle
     public void onVerDetalleClick(Taller taller) {
         TallerDetalleBottomSheet bottomSheet = TallerDetalleBottomSheet.newInstance(taller);
         bottomSheet.show(getChildFragmentManager(), "TallerDetalleBottomSheet");
+    }
+
+    @Override
+    public void onGuardarAgendaClick(Taller taller) {
+        if (taller == null || viewModel == null) return;
+        viewModel.toggleGuardarAgenda(taller, taller.getModalidad(), ahoraGuardado -> {
+            Toast.makeText(requireContext(),
+                    ahoraGuardado ? "🎉 ¡Taller guardado en Mi Agenda Científica!" : "🗑️ Taller removido de tu agenda",
+                    Toast.LENGTH_SHORT).show();
+        });
     }
 
     @Override

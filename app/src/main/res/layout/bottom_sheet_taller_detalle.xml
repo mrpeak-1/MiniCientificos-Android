@@ -43,8 +43,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:visibility="gone"
-                    app:use_controller="false"
-                    app:resize_mode="zoom" />
+                    app:resize_mode="zoom"
+                    app:use_controller="false" />
 
                 <!-- Controles Custom Superpuestos -->
                 <RelativeLayout
@@ -447,23 +447,43 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Botón CTA WhatsApp Fijo Inferior -->
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btn_whatsapp_inscribirse"
+            <!-- ACCIONES INFERIORES: GUARDAR Y WHATSAPP -->
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="54dp"
+                android:layout_height="wrap_content"
                 android:layout_marginHorizontal="24dp"
-                android:layout_marginTop="32dp"
-                android:backgroundTint="#25D366"
-                android:fontFamily="@font/fredoka"
-                android:text="💬 Inscribirme o Consultar por WhatsApp"
-                android:textColor="@color/white"
-                android:textSize="15sp"
-                android:textStyle="bold"
-                app:cornerRadius="50dp"
+                android:layout_marginTop="24dp"
+                android:orientation="vertical"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/cardHorarioInfo" />
+                app:layout_constraintTop_toBottomOf="@id/cardHorarioInfo">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_guardar_agenda_detalle"
+                    style="@style/Widget.Material3.Button.TonalButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginBottom="8dp"
+                    android:fontFamily="@font/fredoka"
+                    android:text="🔖 Guardar en Mi Agenda Científica"
+                    android:textColor="@color/navy_blue"
+                    android:textSize="14sp"
+                    android:textStyle="bold"
+                    app:backgroundTint="@color/gold_yellow"
+                    app:cornerRadius="24dp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_whatsapp_inscribirse"
+                    android:layout_width="match_parent"
+                    android:layout_height="54dp"
+                    android:backgroundTint="#25D366"
+                    android:fontFamily="@font/fredoka"
+                    android:text="💬 Inscribirme o Consultar por WhatsApp"
+                    android:textColor="@color/white"
+                    android:textSize="15sp"
+                    android:textStyle="bold"
+                    app:cornerRadius="50dp" />
+            </LinearLayout>
 
         </androidx.constraintlayout.widget.ConstraintLayout>
     </androidx.core.widget.NestedScrollView>
